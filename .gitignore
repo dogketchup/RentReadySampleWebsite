@@ -1,0 +1,49 @@
+# ==========================================
+# Frontend: Godot Engine (C#)
+# ==========================================
+# Godot 4+ specific
+.godot/
+
+# Godot 3 specific
+.import/
+
+# Godot C# / Mono folders
+.mono/
+RentReadyStorageFrontEnd/.mono/
+
+# Ignore your exported web builds folder
+RentReadyStorageFrontEnd/builds/
+
+# Optional: Ignore export presets if they contain passwords/keystores
+# export_presets.cfg 
+
+# ==========================================
+# Backend: .NET Core / C# 
+# ==========================================
+# Build results
+bin/
+obj/
+RentReadyBackend/bin/
+RentReadyBackend/obj/
+
+# ==========================================
+# IDEs and Tools
+# ==========================================
+# Visual Studio / Visual Studio Code / Rider
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln.docstates
+
+# ==========================================
+# OS Generated Files
+# ==========================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db

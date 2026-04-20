@@ -9,13 +9,27 @@ public class UIManager : Panel
 	private SpinBox _depthBox;
 	private Label _statusLabel;
 	private Button _spawnButton;
+	private Spatial _cameraPivot;
 
 	// Node References
 	private StorageManager3D _storageManager;
 	private Visualizer3D _visualizer;
+	
+	private Button _btnSmall, _btnMedium, _btnLarge, _btnXL;
+	
+	private void SetSizeSmall() => ApplyPreset(2, 2, 3);
+private void SetSizeMedium() => ApplyPreset(5, 5, 5);
+private void SetSizeLarge() => ApplyPreset(8, 10, 8);
 
 	public override void _Ready()
 	{
+		
+		// Get your node references
+	_storageManager = GetNode<StorageManager3D>("../../StorageManager3D");
+	_visualizer = GetNode<Visualizer3D>("../../Visualizer3D");
+
+	// Connect the Storage Manager's success signal directly to the Visualizer's render method
+	_storageManager.Connect("ItemPacked", _visualizer, nameof(Visualizer3D.RenderPackedItem));
 		_widthBox = GetNode<SpinBox>("VBox/WidthBox");
 		_heightBox = GetNode<SpinBox>("VBox/HeightBox");
 		_depthBox = GetNode<SpinBox>("VBox/DepthBox");
@@ -37,6 +51,17 @@ public class UIManager : Panel
 		_storageManager.Connect("ContainerUpdated", this, nameof(OnContainerUpdated));
 		_storageManager.Connect("ContainerUpdated", _visualizer, nameof(Visualizer3D.DrawContainerBounds));
 		
+		_btnSmall = GetNode<Button>("VBox/PresetContainer/SmallBtn");
+	_btnMedium = GetNode<Button>("VBox/PresetContainer/MediumBtn");
+	_btnLarge = GetNode<Button>("VBox/PresetContainer/LargeBtn");
+
+
+	// 2. Connect the signals
+	_btnSmall.Connect("pressed", this, nameof(SetSizeSmall));
+	_btnMedium.Connect("pressed", this, nameof(SetSizeMedium));
+	_btnLarge.Connect("pressed", this, nameof(SetSizeLarge));
+
+		
 		
 		// ... [Your existing GetNode lines] ...
 		// ... [Your existing Connect lines] ...
@@ -45,6 +70,8 @@ public class UIManager : Panel
 		// Manually draw the initial state now that we know the wires are connected
 		Vector3 initialLimit = _storageManager.GetActiveContainerLimit();
 		_visualizer.DrawContainerBounds(initialLimit, _storageManager.CurrentIteration, _storageManager.TotalPlates);
+		
+		_cameraPivot = GetNode<Spatial>("../../CameraPivot");
 	}
 private void OnSpinBoxValueChanged(float value)
 	{
@@ -85,18 +112,34 @@ private void OnSpinBoxValueChanged(float value)
 	}
 
 
+private void OnContainerUpdated(Vector3 newLimit, int iteration, int plates)
+{
+	// Update the UI labels
+	_statusLabel.Text = $"Plates needed: {plates} | Oversize Tier: {iteration}";
 
-	private void OnContainerUpdated(Vector3 newLimit, int iteration, int plates)
+	// 1. Get the current horizontal shift
+	float xOffset = _storageManager.GetPlateOffset();
+
+	// 2. Calculate the dynamic centerpoint
+	Vector3 centerOfVolume = new Vector3(
+		xOffset + (newLimit.x / 2.0f),
+		newLimit.y / 2.0f,
+		newLimit.z / 2.0f
+	);
+
+	// 3. Move the Pivot
+	// Use "../../" to go: ControlPanel -> UI_Layer -> RentReady
+// Use the cached variable instead of searching every time
+	if (_cameraPivot != null)
 	{
-		// Update the RentReady Quote label
-		_statusLabel.Text = $"Plates needed: {plates} | Oversize Tier: {iteration}";
-		
-		// Optional: clear the 3D view if moving to a completely new plate
-		if (iteration == 0 && plates > 1)
-		{
-			_visualizer.ClearVisuals();
-		}
+		_cameraPivot.Translation = centerOfVolume;
 	}
+
+
+	{
+		GD.PrintErr("CameraPivot not found at ../../CameraPivot");
+	}
+}
 
 	private void OnItemPacked(AABB itemBounds)
 	{
@@ -123,4 +166,16 @@ private void OnSpinBoxValueChanged(float value)
 		_statusLabel.Text = $"Plates: {_storageManager.TotalPlates} | Tier: {_storageManager.CurrentIteration} | " +
 							$"Total: {_storageManager.TotalBoxesAllTime} (This Plate: {boxesOnCurrentPlate}){historyText}";
 	}
+	
+	private void ApplyPreset(float w, float h, float d)
+{
+	_widthBox.Value = w;
+	_heightBox.Value = h;
+	_depthBox.Value = d;
+	
+	// Manually trigger the preview update so the ghost box moves immediately
+	OnSpinBoxValueChanged(0); 
+}
+
+
 }

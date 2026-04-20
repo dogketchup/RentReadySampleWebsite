@@ -61,10 +61,10 @@ private List<Vector3> _candidatePoints = new List<Vector3> { Vector3.Zero };
 			new Vector3(size.z, size.y, size.x)
 		};
 	}
+
 public void AddFurniture(Vector3 size)
 {
 	// Calculate the absolute max limit this container can reach
-	// (Base size + max possible expansions)
 	Vector3 absoluteMaxLimit = BaseContainerSize + (ExpansionStep * MaxExpansions);
 	
 	// Check all 6 rotations to see if ANY orientation fits the max box
@@ -80,14 +80,15 @@ public void AddFurniture(Vector3 size)
 		}
 	}
 
+	// If it's literally impossible to fit, reject it immediately
 	if (!physicallyPossible)
 	{
 		GD.PrintErr($"Item {size} is too large for any container tier!");
-		// Update UI status here to warn the user if needed
 		return; 
 	}
 
-	// Only if it's physically possible do we try to stack it
+	// Only if it's physically possible do we try to stack it.
+	// TryStackItem will handle finding the position and emitting the signal.
 	if (!TryStackItem(size))
 	{
 		HandleOverflow(size);
@@ -161,41 +162,37 @@ private bool PlaceItem(Vector3 point, Vector3 size)
 		EmitSignal(nameof(ItemPacked), newItemAabb);
 		return true;
 	}
+
 private void HandleOverflow(Vector3 size)
 {
 	if (CurrentIteration < MaxExpansions)
 	{
 		CurrentIteration++;
 		EmitSignal(nameof(ContainerUpdated), GetActiveContainerLimit(), CurrentIteration, TotalPlates);
-		// Try to add it again now that the ghost box is bigger
-		AddFurniture(size); 
+		AddFurniture(size);
 	}
 	else
 	{
-		// 1. Move the offset to the next plate position
+		// 1. Calculate new offset
 		Vector3 previousMaxLimit = GetActiveContainerLimit();
-		_totalWidthOffset += previousMaxLimit.x + 2.0f; // Add spacing
+		_totalWidthOffset += previousMaxLimit.x + 2.0f; 
 
-		// 2. Reset plate-specific counters
 		TotalPlates++;
 		CurrentIteration = 0;
 		
-		// 3. CRITICAL: Clear and set the NEW starting point for this specific plate
 		_candidatePoints.Clear();
-		Vector3 newPlateStart = new Vector3(_totalWidthOffset, 0, 0);
-		_candidatePoints.Add(newPlateStart);
-		
+		_candidatePoints.Add(new Vector3(_totalWidthOffset, 0, 0));
 		BoxesPerPlate.Add(0);
-		_totalWidthOffset += previousMaxLimit.x + 2.0f;
 
-		// 4. Update the Visualizer so it draws the NEW floor at the NEW offset
+		// 2. CRITICAL MOVE: Signal the visualizer NOW
+		// This draws the new floor/box before we even check if the box fits.
 		EmitSignal(nameof(ContainerUpdated), GetActiveContainerLimit(), CurrentIteration, TotalPlates);
-		
-		// 5. Place the furniture on the brand new floor
-		// We call TryStackItem directly to avoid an infinite HandleOverflow loop
+
+		// 3. Final attempt to stack
 		if (!TryStackItem(size))
 		{
 			GD.PrintErr("Box is too big for even a fresh container!");
+			// The box is rejected, but the new container is now visible.
 		}
 	}
 }

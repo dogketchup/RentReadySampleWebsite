@@ -14,11 +14,27 @@ public class Visualizer3D : Spatial
 	private MeshInstance _plateInstance;
 	
 private StorageManager3D _storageManager;
+private ShaderMaterial _outlineMaterial;
 
 public override void _Ready()
 {
-	// Initialize it here instead!
-	_storageManager = GetNode<StorageManager3D>("../StorageManager3D");
+
+_storageManager = GetNode<StorageManager3D>("../StorageManager3D");
+
+	// 1. Load the unified shader
+	var shader = GD.Load<Shader>("res://BoxOutlineShader.shader");
+	
+	// 2. Create exactly ONE material
+	ShaderMaterial mat = new ShaderMaterial();
+	mat.Shader = shader;
+	
+	// 3. Set your parameters
+	mat.SetShaderParam("box_color", new Color(0, 0.2f, 0.7f)); // Dark Blue
+	mat.SetShaderParam("line_color", new Color(0, 0, 0));      // Deep black lines
+	mat.SetShaderParam("line_thickness", 0.05f);               // Thickness
+
+	// 4. Assign it to the base variable. NO NextPass needed!
+	BoxMaterial = mat;
 }
 
 	public void DrawContainerBounds(Vector3 currentLimit)
@@ -34,19 +50,33 @@ public override void _Ready()
 		};
 		AddChild(containerInstance);
 	}
+	// Inside Visualizer3D.cs
+public void RenderPackedItem(AABB itemCoords)
+{
+	var itemMesh = new CubeMesh();
+	itemMesh.Size = itemCoords.Size;
 
-	public void RenderPackedItem(AABB itemBounds)
+	var itemInstance = new MeshInstance();
+	itemInstance.Mesh = itemMesh;
+
+	// ----- NEW SHADER LOGIC -----
+	// Duplicate the material so this specific box can have its own size parameters
+	if (BoxMaterial is ShaderMaterial baseShaderMat)
 	{
-		var itemMesh = new CubeMesh { Size = itemBounds.Size };
-		var itemInstance = new MeshInstance 
-		{ 
-			Mesh = itemMesh,
-			MaterialOverride = BoxMaterial,
-			// AABB Position is the corner, Spatial Translation is the center
-			Translation = itemBounds.Position + (itemBounds.Size / 2)
-		};
-		AddChild(itemInstance);
+		var uniqueBoxMat = (ShaderMaterial)baseShaderMat.Duplicate();
+		uniqueBoxMat.SetShaderParam("box_size", itemCoords.Size); // Send size to shader
+		itemInstance.MaterialOverride = uniqueBoxMat;
 	}
+	else 
+	{
+		itemInstance.MaterialOverride = BoxMaterial;
+	}
+	// ----------------------------
+
+	// Position in Godot 3 translates to the center of the mesh
+	itemInstance.Translation = itemCoords.Position + (itemCoords.Size / 2);
+	AddChild(itemInstance);
+}
 	
 	public void ClearVisuals()
 {
@@ -56,33 +86,38 @@ public override void _Ready()
 		child.QueueFree();
 	}
 }
+
 public void DrawContainerBounds(Vector3 currentLimit, int iteration, int plates)
 {
 	float xOffset = _storageManager.GetPlateOffset();
 
-	// If it's a brand new plate (iteration 0), we don't delete the old ones
-	// so we can see the full history side-by-side.
-	
-	// Create Mesh for the Floor
+	// If iteration > 0, we are GROWING an existing plate.
+	// We must delete the old ghost so it doesn't look like overlapping boxes.
+	if (iteration > 0) 
+	{
+		if (_containerInstance != null) _containerInstance.QueueFree();
+		if (_plateInstance != null) _plateInstance.QueueFree();
+	}
+	// If iteration is 0, we simply DON'T QueueFree. 
+	// This leaves the previous container where it is!
+
+	// 1. Create the NEW Plate
 	var plateMesh = new CubeMesh { Size = new Vector3(currentLimit.x, 0.5f, currentLimit.z) };
-	var plateInstance = new MeshInstance 
-	{ 
-		Mesh = plateMesh,
+	_plateInstance = new MeshInstance { 
+		Mesh = plateMesh, 
 		MaterialOverride = PlateMaterial,
-		// Center the mesh at the current offset
-		Translation = new Vector3(xOffset + (currentLimit.x / 2), -0.25f, currentLimit.z / 2) 
+		Translation = new Vector3(xOffset + (currentLimit.x / 2), -0.25f, currentLimit.z / 2)
 	};
-	AddChild(plateInstance);
-	
-	// Create Mesh for the Ghost Container
+	AddChild(_plateInstance);
+
+	// 2. Create the NEW Ghost Container
 	var containerMesh = new CubeMesh { Size = currentLimit };
-	var containerInstance = new MeshInstance 
-	{ 
-		Mesh = containerMesh,
+	_containerInstance = new MeshInstance { 
+		Mesh = containerMesh, 
 		MaterialOverride = ContainerMaterial,
-		Translation = new Vector3(xOffset + (currentLimit.x / 2), currentLimit.y / 2, currentLimit.z / 2) 
+		Translation = new Vector3(xOffset + (currentLimit.x / 2), currentLimit.y / 2, currentLimit.z / 2)
 	};
-	AddChild(containerInstance);
+	AddChild(_containerInstance);
 }
 	
 	
@@ -112,6 +147,8 @@ public void DrawContainerBounds(Vector3 currentLimit, int iteration, int plates)
 		mesh.Size = size;
 		_previewInstance.Translation = position + (size / 2);
 	}
+	
+
 	
 	
 }
