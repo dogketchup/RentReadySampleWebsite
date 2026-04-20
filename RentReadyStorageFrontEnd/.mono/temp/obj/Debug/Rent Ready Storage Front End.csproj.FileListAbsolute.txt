@@ -1,0 +1,9 @@
+/home/yukimi/code/RentReady/RentReadyStorageFrontEnd/.mono/temp/bin/Debug/Rent Ready Storage Front End.dll
+/home/yukimi/code/RentReady/RentReadyStorageFrontEnd/.mono/temp/bin/Debug/Rent Ready Storage Front End.pdb
+/home/yukimi/code/RentReady/RentReadyStorageFrontEnd/.mono/temp/obj/Debug/Rent Ready Storage Front End.csproj.AssemblyReference.cache
+/home/yukimi/code/RentReady/RentReadyStorageFrontEnd/.mono/temp/obj/Debug/Rent Ready Storage Front End.GeneratedMSBuildEditorConfig.editorconfig
+/home/yukimi/code/RentReady/RentReadyStorageFrontEnd/.mono/temp/obj/Debug/Rent Ready Storage Front End.AssemblyInfoInputs.cache
+/home/yukimi/code/RentReady/RentReadyStorageFrontEnd/.mono/temp/obj/Debug/Rent Ready Storage Front End.AssemblyInfo.cs
+/home/yukimi/code/RentReady/RentReadyStorageFrontEnd/.mono/temp/obj/Debug/Rent Ready Storage Front End.csproj.CoreCompileInputs.cache
+/home/yukimi/code/RentReady/RentReadyStorageFrontEnd/.mono/temp/obj/Debug/Rent Ready Storage Front End.dll
+/home/yukimi/code/RentReady/RentReadyStorageFrontEnd/.mono/temp/obj/Debug/Rent Ready Storage Front End.pdb

@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "restore": {
+    "/home/yukimi/code/RentReady/RentReadyStorageFrontEnd/Rent Ready Storage Front End.csproj": {}
+  },
+  "projects": {
+    "/home/yukimi/code/RentReady/RentReadyStorageFrontEnd/Rent Ready Storage Front End.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/home/yukimi/code/RentReady/RentReadyStorageFrontEnd/Rent Ready Storage Front End.csproj",
+        "projectName": "Rent Ready Storage Front End",
+        "projectPath": "/home/yukimi/code/RentReady/RentReadyStorageFrontEnd/Rent Ready Storage Front End.csproj",
+        "packagesPath": "/home/yukimi/.nuget/packages/",
+        "outputPath": "/home/yukimi/code/RentReady/RentReadyStorageFrontEnd/.mono/temp/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/home/yukimi/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net472"
+        ],
+        "sources": {
+          "/usr/lib/dotnet/library-packs": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net472": {
+            "targetAlias": "net472",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.100"
+      },
+      "frameworks": {
+        "net472": {
+          "targetAlias": "net472",
+          "dependencies": {
+            "Microsoft.NETFramework.ReferenceAssemblies": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[1.0.3, )",
+              "autoReferenced": true
+            }
+          },
+          "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/9.0.116/RuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}

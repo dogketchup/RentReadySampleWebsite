@@ -1,0 +1,2 @@
+﻿33317
+/usr/local/bin/godot
