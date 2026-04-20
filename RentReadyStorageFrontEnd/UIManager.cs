@@ -46,18 +46,29 @@ public class UIManager : Panel
 		Vector3 initialLimit = _storageManager.GetActiveContainerLimit();
 		_visualizer.DrawContainerBounds(initialLimit, _storageManager.CurrentIteration, _storageManager.TotalPlates);
 	}
-
-	// This runs every time a SpinBox arrow is clicked
-	private void OnSpinBoxValueChanged(float value)
+private void OnSpinBoxValueChanged(float value)
 	{
 		float w = (float)_widthBox.Value;
 		float h = (float)_heightBox.Value;
 		float d = (float)_depthBox.Value;
 
 		Vector3 previewSize = new Vector3(w, h, d);
-		Vector3 nextPosition = _storageManager.GetNextInsertPosition();
-		
-		_visualizer.DrawPreview(previewSize, nextPosition);
+		Vector3 nextPosition = _storageManager.GetNextInsertPosition(previewSize); 
+
+		// --- NEW: Check if the position is invalid
+		if (nextPosition.y < 0) 
+		{
+			// If you have a method to hide/clear the preview, call it here!
+			// E.g., _visualizer.ClearPreview();
+			
+			// If you don't have a ClearPreview method, just move it far away:
+			_visualizer.DrawPreview(Vector3.Zero, new Vector3(0, -100, 0)); 
+		}
+		else
+		{
+			// Position is valid, draw it normally
+			_visualizer.DrawPreview(previewSize, nextPosition);
+		}
 	}
 
 	private void OnSpawnButtonPressed()

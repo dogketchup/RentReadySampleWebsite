@@ -5,9 +5,21 @@ public class Visualizer3D : Spatial
 	[Export] public Material BoxMaterial;
 	[Export] public Material ContainerMaterial;
 	[Export] public Material PlateMaterial; 
+	[Export] public Material PreviewMaterial; // A semi-transparent "ghost" material
+	private MeshInstance _previewInstance;
 
+
+// Add these variables to remember the old container and plate
+	private MeshInstance _containerInstance;
+	private MeshInstance _plateInstance;
 	
+private StorageManager3D _storageManager;
 
+public override void _Ready()
+{
+	// Initialize it here instead!
+	_storageManager = GetNode<StorageManager3D>("../StorageManager3D");
+}
 
 	public void DrawContainerBounds(Vector3 currentLimit)
 	{
@@ -44,46 +56,36 @@ public class Visualizer3D : Spatial
 		child.QueueFree();
 	}
 }
-// Add these variables to remember the old container and plate
-	private MeshInstance _containerInstance;
-	private MeshInstance _plateInstance;
-
 public void DrawContainerBounds(Vector3 currentLimit, int iteration, int plates)
-	{
-		// 1. DELETE THE OLD CONTAINER AND PLATE IF THEY EXIST
-		if (_containerInstance != null)
-		{
-			_containerInstance.QueueFree();
-		}
-		if (_plateInstance != null)
-		{
-			_plateInstance.QueueFree();
-		}
+{
+	float xOffset = _storageManager.GetPlateOffset();
 
-		// 2. DRAW THE NEW BASE PLATE
-		float plateThickness = 0.5f; 
-		var plateMesh = new CubeMesh { Size = new Vector3(currentLimit.x, plateThickness, currentLimit.z) };
-		_plateInstance = new MeshInstance 
-		{ 
-			Mesh = plateMesh,
-			MaterialOverride = PlateMaterial,
-			Translation = new Vector3(currentLimit.x / 2, -plateThickness / 2, currentLimit.z / 2) 
-		};
-		AddChild(_plateInstance);
-
-		// 3. DRAW THE NEW CONTAINER BOUNDS
-		var containerMesh = new CubeMesh { Size = currentLimit };
-		_containerInstance = new MeshInstance 
-		{ 
-			Mesh = containerMesh,
-			MaterialOverride = ContainerMaterial,
-			Translation = new Vector3(currentLimit.x / 2, currentLimit.y / 2, currentLimit.z / 2) 
-		};
-		AddChild(_containerInstance);
-	}
+	// If it's a brand new plate (iteration 0), we don't delete the old ones
+	// so we can see the full history side-by-side.
 	
-	[Export] public Material PreviewMaterial; // A semi-transparent "ghost" material
-	private MeshInstance _previewInstance;
+	// Create Mesh for the Floor
+	var plateMesh = new CubeMesh { Size = new Vector3(currentLimit.x, 0.5f, currentLimit.z) };
+	var plateInstance = new MeshInstance 
+	{ 
+		Mesh = plateMesh,
+		MaterialOverride = PlateMaterial,
+		// Center the mesh at the current offset
+		Translation = new Vector3(xOffset + (currentLimit.x / 2), -0.25f, currentLimit.z / 2) 
+	};
+	AddChild(plateInstance);
+	
+	// Create Mesh for the Ghost Container
+	var containerMesh = new CubeMesh { Size = currentLimit };
+	var containerInstance = new MeshInstance 
+	{ 
+		Mesh = containerMesh,
+		MaterialOverride = ContainerMaterial,
+		Translation = new Vector3(xOffset + (currentLimit.x / 2), currentLimit.y / 2, currentLimit.z / 2) 
+	};
+	AddChild(containerInstance);
+}
+	
+	
 
 	public void DrawPreview(Vector3 size, Vector3 position)
 	{
@@ -110,4 +112,6 @@ public void DrawContainerBounds(Vector3 currentLimit, int iteration, int plates)
 		mesh.Size = size;
 		_previewInstance.Translation = position + (size / 2);
 	}
+	
+	
 }
