@@ -1,0 +1,3 @@
+[submodule "RentReadyBackend/RentReady-NYC.github.io"]
+	path = RentReadyBackend/RentReady-NYC.github.io
+	url = https://github.com/RentReady-NYC/RentReady-NYC.github.io
