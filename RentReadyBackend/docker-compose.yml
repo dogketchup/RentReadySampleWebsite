@@ -7,18 +7,29 @@ services:
       dockerfile: Dockerfile
     image: rentready-server-image:latest
     container_name: rentready-backend
-    ports:
-      - "5165:5165" # HTTP
-      - "7288:7288" # HTTPS
+    #ports:
+      #- "5165:5165" # HTTP
+      #- "7288:7288" # HTTPS
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      #- ASPNETCORE_ENVIRONMENT=Development
       # Tell ASP.NET to listen on both ports
-      - ASPNETCORE_URLS=https://+:7288;http://+:5165
+      #- ASPNETCORE_URLS=https://+:7288;http://+:5165
       # Point to the mounted certificate
-      - ASPNETCORE_Kestrel__Certificates__Default__Password=MySecretPassword123!
-      - ASPNETCORE_Kestrel__Certificates__Default__Path=/https/rentready.pfx
+      #- ASPNETCORE_Kestrel__Certificates__Default__Password=MySecretPassword123!
+      #- ASPNETCORE_Kestrel__Certificates__Default__Path=/https/rentready.pfx
+      #environment:
+      # These aggressively override .NET 8's default port settings
+      - ASPNETCORE_URLS=http://+:8080
+      - ASPNETCORE_HTTPS_PORTS=
+      - ASPNETCORE_HTTP_PORTS=8080
     volumes:
       # Mount the certs from your host machine to the container securely (read-only)
-      - ~/.aspnet/https:/https:ro
+    #  - ~/.aspnet/https:/https:ro
       # Mount the local wwwroot folder so the server can serve the Godot files
       - ./wwwroot:/app/wwwroot
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel run
+    environment:
+
