@@ -47,3 +47,6 @@ RentReadyBackend/obj/
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+#do not share secrets
+.env

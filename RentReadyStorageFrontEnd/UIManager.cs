@@ -1,7 +1,7 @@
 using Godot;
 using System;
 
-public class UIManager : Panel
+public class UIManager : PanelContainer
 {
 	// UI References
 	private SpinBox _widthBox;
@@ -29,7 +29,12 @@ private void SetSizeLarge() => ApplyPreset(8, 10, 8);
 	_visualizer = GetNode<Visualizer3D>("../../Visualizer3D");
 
 	// Connect the Storage Manager's success signal directly to the Visualizer's render method
-	_storageManager.Connect("ItemPacked", _visualizer, nameof(Visualizer3D.RenderPackedItem));
+	//_storageManager.Connect("ItemPacked", _visualizer, nameof();
+	
+	if (!_storageManager.IsConnected("ItemPacked", this, nameof(Visualizer3D.RenderPackedItem)))
+{
+	_storageManager.Connect("ItemPacked", this, nameof(Visualizer3D.RenderPackedItem));
+}
 		_widthBox = GetNode<SpinBox>("VBox/WidthBox");
 		_heightBox = GetNode<SpinBox>("VBox/HeightBox");
 		_depthBox = GetNode<SpinBox>("VBox/DepthBox");
@@ -72,6 +77,9 @@ private void SetSizeLarge() => ApplyPreset(8, 10, 8);
 		_visualizer.DrawContainerBounds(initialLimit, _storageManager.CurrentIteration, _storageManager.TotalPlates);
 		
 		_cameraPivot = GetNode<Spatial>("../../CameraPivot");
+		
+		// Replace 'storageManager' with whatever variable you are connecting from
+
 	}
 private void OnSpinBoxValueChanged(float value)
 	{

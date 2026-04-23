@@ -98,12 +98,20 @@ app.UseStaticFiles(
 );
 
 //app.UseHttpsRedirection();
-
 app.MapGet(
-    "/qoute",
+    "/quote",
     (IWebHostEnvironment env) =>
     {
-        var indexPath = Path.Combine(env.WebRootPath, "html5/Rent Ready Storage Front End.html");
+        var indexPath = Path.Combine(env.WebRootPath, "RentReady.html");
+        return Results.File(indexPath, "text/html");
+    }
+);
+
+app.MapGet(
+    "/",
+    (IWebHostEnvironment env) =>
+    {
+        var indexPath = Path.Combine(env.WebRootPath, "index.html");
         return Results.File(indexPath, "text/html");
     }
 );

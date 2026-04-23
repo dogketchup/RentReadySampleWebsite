@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Rent Ready Storage Front End")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5b97ad14419cc0ad1223de0137f749fff3ce56b5")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7177fa48f3a6b5da6af4995e2f6984e048f5fc4e")]
 [assembly: System.Reflection.AssemblyProductAttribute("Rent Ready Storage Front End")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Rent Ready Storage Front End")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
